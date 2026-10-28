@@ -184,6 +184,9 @@ function saveFile(content, type, fileName) {
 	</nav>
 	<ul class="nav nav-tabs" id="myTab" role="tablist" v-if="input.dataset.fileName != null">
 		<li class="nav-item" role="presentation">
+			<button class="nav-link" id="dataset-tab" data-bs-toggle="tab" data-bs-target="#dataset-tab-pane" type="button" role="tab" aria-controls="dataset-tab-pane" aria-selected="false">📝Dataset Information</button>
+		</li>
+		<li class="nav-item" role="presentation">
 			<button class="nav-link active" id="variable-tab" data-bs-toggle="tab" data-bs-target="#variable-tab-pane" type="button" role="tab" aria-controls="variable-tab-pane" aria-selected="true">📝Variables</button>
 		</li>
 		<li class="nav-item" role="presentation">
@@ -191,6 +194,33 @@ function saveFile(content, type, fileName) {
 		</li>
 	</ul>
 	<div class="tab-content" id="myTabContent" v-if="input.dataset.fileName != null">
+
+	<!-- Dataset tab -->
+	<div class="tab-pane fade" id="dataset-tab-pane" role="tabpanel" aria-labelledby="dataset-tab" tabindex="0">
+		<form class="mb-2">
+			<div class="col-md-12 label">
+				<label class="form-label" for="filename">File name</label>
+				<input v-model="input.dataset.fileName" type="text" class="form-control" id="filename">
+			</div>
+			<div class="col-md-12 label">
+				<label class="form-label" for="studyname">Study name</label>
+				<input v-model="input.dataset.studyName" type="text" class="form-control" id="studyname">
+			</div>
+			<div class="col-md-12 label">
+				<label class="form-label" for="studydescription">Study description</label>
+				<textarea v-model="input.dataset.studyDescription" class="form-control" id="studydescription" rows="4"></textarea>
+			</div>
+			<div class="col-md-12 label">
+				<label class="form-label" for="studygroupname">Study group name</label>
+				<input v-model="input.dataset.studyGroupName" type="text" class="form-control" id="studygroupname">
+			</div>
+			<div class="col-md-12 label">
+				<label class="form-label" for="studygroupdescription">Study group description (only if study group has a name)</label>
+				<textarea v-model="input.dataset.studyGroupDescription" class="form-control" id="studygroupdescription" rows="4"></textarea>
+			</div>
+		</form>
+	</div>
+
 	<div class="tab-pane fade show active" id="variable-tab-pane" role="tabpanel" aria-labelledby="variable-tab" tabindex="0">
 	<section id="variables">
 		<div class="row">
