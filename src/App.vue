@@ -67,6 +67,7 @@ async function importDataFromFile(event) {
 	loading.value = true
 	try {
 		await Parser.parseFile(input.file, (d) => input.dataset = d)
+		await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)))
 	} finally {
 		loading.value = false
 	}
