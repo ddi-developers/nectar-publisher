@@ -194,6 +194,9 @@ function saveFile(content, type, fileName) {
 	</nav>
 	<ul class="nav nav-tabs" id="myTab" role="tablist" v-if="input.dataset.fileName != null">
 		<li class="nav-item" role="presentation">
+			<button class="nav-link" id="dataset-tab" data-bs-toggle="tab" data-bs-target="#dataset-tab-pane" type="button" role="tab" aria-controls="dataset-tab-pane" aria-selected="false">📝Dataset Information</button>
+		</li>
+		<li class="nav-item" role="presentation">
 			<button class="nav-link active" id="variable-tab" data-bs-toggle="tab" data-bs-target="#variable-tab-pane" type="button" role="tab" aria-controls="variable-tab-pane" aria-selected="true">📝Variables</button>
 		</li>
 		<li class="nav-item" role="presentation">
