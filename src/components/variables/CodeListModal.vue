@@ -13,13 +13,19 @@ defineProps({
 				</div>
 				<div class="modal-body">
 					<form class="mb-4">
-						<div class="row g-2" v-for="code in column.codeValues">
+						<div class="row g-2">
 							<div class="col-12 col-md-4">
 								<label class="form-label">Code</label>
-								<input v-model="code.value" type="text" class="form-control" disabled>
 							</div>
 							<div class="col-12 col-md-8">
 								<label class="form-label">Name</label>
+							</div>
+						</div>
+						<div class="row g-2" v-for="code in column.codeValues">
+							<div class="col-12 col-md-4">
+								<input v-model="code.value" type="text" class="form-control" disabled>
+							</div>
+							<div class="col-12 col-md-8">
 								<input v-model="code.label" type="text" class="form-control">
 							</div>
 						</div>
