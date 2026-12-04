@@ -1,6 +1,6 @@
 # Mapped fields – DDI-CDI 1.0 (JSON-LD)
 
-Export: `src/modules/formatters/ddi-cdi-json-ld.ts`. Generated from commit `e61647b`; see [README](README.md) for how this list was produced.
+Export: `src/modules/formatters/ddi-cdi-json-ld.ts`. Generated from commit `17257bc`; see [README](README.md) for how this list was produced.
 
 Paths are `Class.property` chains, starting at the object's class (`@type`). `›` steps into a nested object of the named class.
 

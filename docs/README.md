@@ -36,7 +36,25 @@ The lists describe the formatters as of the commit named in each file. They were
    title type, role), values mapped to an enumeration (`varFormat`), and derived values such as counts and statistics.
 
 Fields that are neither traced nor read by a formatter are listed as unmapped.
-When a formatter changes, these lists need to be regenerated or updated by hand.
+
+## Regenerating the lists
+
+When a formatter or the data model changes, regenerate the lists from the repository root:
+
+```sh
+npm run docs:mappings
+```
+
+The scripts are in `scripts/export-mappings/`:
+
+- `trace.mts` builds the marker dataset, runs the four formatters and writes `trace.json` plus the four
+  exports to a temporary folder (`<tmp>/nectar-export-trace`, or the folder given as first argument).
+- `gen-docs.cjs` writes the lists into `docs/` from `trace.json`. The code-review step lives here as annotations:
+  notes and paths for fields that cannot be traced by value, and remarks for unmapped fields.
+- `check-coverage.cjs` lists model properties that a formatter reads but that the trace did not find.
+  Run it after `trace.mts` to see which annotations in `gen-docs.cjs` may need updating.
+
+New model fields must also be given a marker in `trace.mts`, otherwise they are missing from the lists.
 
 ## Issues noticed while documenting
 

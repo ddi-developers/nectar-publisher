@@ -1,6 +1,6 @@
 # Unmapped fields – DDI Codebook 2.5 (XML)
 
-Export: `src/modules/formatters/ddi-c-xml.ts`. Generated from commit `e61647b`; see [README](README.md) for how this list was produced.
+Export: `src/modules/formatters/ddi-c-xml.ts`. Generated from commit `17257bc`; see [README](README.md) for how this list was produced.
 
 Fields of the internal data model (`src/models`) that this export does not write.
 

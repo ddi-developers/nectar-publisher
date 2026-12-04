@@ -1,6 +1,6 @@
 # Mapped fields – DDI Lifecycle 3.3 (XML)
 
-Export: `src/modules/formatters/ddi-l-xml.ts`. Generated from commit `e61647b`; see [README](README.md) for how this list was produced.
+Export: `src/modules/formatters/ddi-l-xml.ts`. Generated from commit `17257bc`; see [README](README.md) for how this list was produced.
 
 Paths are XPaths with the prefixes used in the export; positions are omitted, so a path stands for every repetition.
 
