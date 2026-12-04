@@ -81,6 +81,7 @@ async function importDataFromFile(event) {
   </div>
 
   <AppNavbar
+      :file-loaded="input.dataset.fileName != null"
       v-model:debug="app.debug"
       :app-metadata="appMetadata"
       :output="output"
@@ -88,6 +89,8 @@ async function importDataFromFile(event) {
       @import-metadata="inputMetadata.click()" />
 
   <main class="container-fluid px-3 px-xl-4 py-3">
+
+    <Intro v-if="input.dataset.fileName == null" @import-data="inputFile.click()" />
 
     <template v-if="input.dataset.fileName != null">
       <ul class="nav nav-tabs" id="myTab" role="tablist" v-if="input.dataset.fileName != null">
