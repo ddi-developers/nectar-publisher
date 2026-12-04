@@ -1,131 +1,136 @@
+import { 
+    CodeList, 
+    CodeRepresentationBaseType, 
+    CodeValueType, 
+    DataFileIdentificationType,
+    DataFingerprintType, 
+    DataRelationship, 
+    DateTimeRepresentationBaseType,
+    ItemContainer, 
+    LangString, 
+    LogicalRecordType, 
+    NumericRepresentationBaseType, 
+    PhysicalInstance, 
+    TextRepresentationBaseType, 
+    URIType, 
+    Variable, 
+    VariableRepresentationType, 
+    VariablesInRecordType 
+} from "lifecycle40";
 import type { Dataset } from "../../models/Dataset";
 
-function createBaseRef(refType: string, refId: string, type = "ref") {
-    return {
-        $type: type,
-        value: [refType, refId]
-    };
-}
 
-function createRef(type = "ref", id: string = window.crypto.randomUUID(), agency = "int.example", version = "1"): any {
+function createRef(id: string = window.crypto.randomUUID(), agency = "int.example", version = "1") {
     return {
-        $type: type,
-        URN: `urn:ddi:${agency}:${id}:${version}`,
-        Agency: agency,
-        ID: id,
+        urn: `urn:ddi:${agency}:${id}:${version}`,
+        agency: agency,
+        id: id,
         version: version
     };
 }
 
 function createMultilingualStringValue(value: string, languageTag = "en") {
-    return {
-        MultilingualStringValue: {
-            Value: value,
-            LanguageTag: languageTag
-        }
-    }
+    return new LangString(languageTag, value);
 }   
 
 export function toDdi40LJson(input: Dataset) {
-    const ddi = {} as any;
+
+    const ddi = new ItemContainer();
 
     /**
      * PhysicalInstance
      */
-    ddi.PhysicalInstance = {};
-    const physicalInstance = createRef("PhysicalInstance", input.uuid);
-    physicalInstance.DataFingerprint = {
-        AlgorithmSpecification: "SHA-256",
-        DataFingerprintValue: input.sha256
-    };
-    physicalInstance.DataFileIdentification = {
-        DataFileURI: input.fileName ? "file:///" + input.fileName : undefined,
-        SizeInBytes: input.fileSize
-    };
-    ddi.PhysicalInstance[physicalInstance.URN] = physicalInstance;
+    const physicalInstance = new PhysicalInstance({
+        ...createRef(input.uuid),
+        dataFingerprint: [new DataFingerprintType({
+            algorithmSpecification: "SHA-256",
+            digitalFingerprintValue: input.sha256
+        })],
+        dataFileIdentification: [new DataFileIdentificationType({
+            dataFileUri: input.fileName ? new URIType({ anyUriValue: "file:///" + encodeURIComponent(input.fileName) }) : undefined,
+            sizeInBytes: input.fileSize
+        })]
+    });
 
-    ddi.topLevelReference = [createBaseRef("PhysicalInstance", physicalInstance.URN)];
+    ddi.items.push(physicalInstance);
+    ddi.topLevelReferences.push(physicalInstance);
 
     /**
      * DataRelationship
      */
-    ddi.DataRelationship = {};
-    const dataRelationshipReference = createRef("DataRelationship");
-    physicalInstance.DataRelationshipReference = [createBaseRef("DataRelationship", dataRelationshipReference.URN)];
+    const dataRelationship = new DataRelationship(createRef());
+    ddi.items.push(dataRelationship);
+    physicalInstance.dataRelationshipReference = [ dataRelationship ];
 
     /**
      * LogicalRecord
      */
-    const logicalRecord = createRef("LogicalRecordType");
-    ddi.DataRelationship[dataRelationshipReference.URN] = dataRelationshipReference;
-    dataRelationshipReference.LogicalRecord = [logicalRecord];
+    const logicalRecord = new LogicalRecordType(createRef());
+    dataRelationship.logicalRecord = [ logicalRecord ];
 
     /**
      * VariablesInRecord
      */
-    logicalRecord.VariablesInRecord = {};
-    logicalRecord.VariablesInRecord.VariableUsedReference = [];
+    const variablesInRecord = new VariablesInRecordType({})
+    logicalRecord.variablesInRecord = variablesInRecord;
 
-    ddi.Variable = {};
     const processedVariables = new Set();
 
     for (const column of input.columns) {
         if (!processedVariables.has(column.uuid)) {
             processedVariables.add(column.uuid);
 
-            const variableReference = createRef("Variable", column.uuid);
-            variableReference.VariableName = [];
-            variableReference.VariableName.push({
-                String: [createMultilingualStringValue(column.name)]
+            const variable = new Variable({
+                ...createRef(column.id, column.agency, column.version),
+                variableName: [createMultilingualStringValue(column.name)]
             });
+
             if (column.label) {
-                variableReference.Label = [];
-                variableReference.Label.push({
-                    Content: [createMultilingualStringValue(column.label)]
-                });
+                variable.label = [createMultilingualStringValue(column.label)]
             }
+
             if (column.description) {
-                variableReference.Description = {
-                    Content: [createMultilingualStringValue(column.description)]
-                }
+                variable.description = [createMultilingualStringValue(column.description)]
             }
 
-            variableReference.VariableRepresentation = {};
+            //variableReference.VariableRepresentation = {};
             if (column.coded) {
-                const codeRepresentation = {
-                    RecommendedDataType: column.hasIntendedDataType?.id,
-                    CodeListReference: createRef("CodeListReference", column.codeListUuid),
-                    TypeOfObject: "CodeList"
-                };
-                variableReference.VariableRepresentation.CodeRepresentation = codeRepresentation;
-            }
-            else {
-                if (column.hasIntendedDataType) {
-                    if (column.hasIntendedDataType.type == 'numeric' || column.hasIntendedDataType.type == 'decimal' || column.hasIntendedDataType.type == 'boolean') {
-                        variableReference.NumericRepresentation = {
-                            NumericTypeCode: column.hasIntendedDataType.id,
-                        };;
-                    }
-                    else if (column.hasIntendedDataType.type == 'string') {
-                        variableReference.TextRepresentation = {
-                            RecommendedDataType: column.hasIntendedDataType.id
-                        };
-                    }
-                    else if (column.hasIntendedDataType.type == 'datetime') {
-                        variableReference.DateTimeRepresentation = {
-                            RecommendedDataType: column.hasIntendedDataType.id
-                        };
-                    }
+                variable.variableRepresentation = new VariableRepresentationType({
+                    valueRepresentation: new CodeRepresentationBaseType({
+                        recommendedDataType: new CodeValueType({ stringValue: column.hasIntendedDataType?.id }) ,
+                        codeListReference: new CodeList(createRef(column.codeListUuid)),
+                    })
+                });
+                //variableReference.VariableRepresentation.CodeRepresentation = codeRepresentation;
+            } else if (column.hasIntendedDataType) {
+                if (column.hasIntendedDataType.type == 'numeric' || column.hasIntendedDataType.type == 'decimal' || column.hasIntendedDataType.type == 'boolean') {
+                    variable.variableRepresentation = new VariableRepresentationType({ 
+                        valueRepresentation: new NumericRepresentationBaseType({
+                            numericTypeCode: new CodeValueType({ stringValue: column.hasIntendedDataType.id })
+                        })
+                    });
+                }
+                else if (column.hasIntendedDataType.type == 'string') {
+                    variable.variableRepresentation = new VariableRepresentationType({ 
+                        valueRepresentation: new TextRepresentationBaseType({
+                            recommendedDataType: new CodeValueType({ stringValue: column.hasIntendedDataType.id })
+                        })
+                    });
+                }
+                else if (column.hasIntendedDataType.type == 'datetime') {
+                    variable.variableRepresentation = new VariableRepresentationType({ 
+                        valueRepresentation: new DateTimeRepresentationBaseType({
+                            recommendedDataType: new CodeValueType({ stringValue: column.hasIntendedDataType.id })
+                        })
+                    });
                 }
             }
 
-            ddi.Variable[variableReference.URN] = variableReference;
+            logicalRecord.variablesInRecord.variableUsedReference.push(variable);
+
+            ddi.items.push(variable);
         }
-        
-        logicalRecord.VariablesInRecord.VariableUsedReference.push(
-            createBaseRef("Variable", `urn:ddi:${column.agency || 'int.example'}:${column.uuid}:${column.version || '1'}`)
-        );
     }
 
-    return JSON.stringify(ddi, null, 2);
+    return ddi.toJson({ indent: 2 });
 }
