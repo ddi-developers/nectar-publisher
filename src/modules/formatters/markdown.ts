@@ -37,12 +37,18 @@ function printDimensions(dataset: Dataset) {
 function printVariableStats(col: DatasetColumn) {
     let mdText = ''
     let columnValuesUnique = col.valuesUnique.map(Number)
-    let statsToCompute = [Math.min, Math.max]
-    let statsToComputeNames = ["Min. value", "Max. value"]
+    let statsToCompute = [
+        { func: Math.min, name: "Min. value" },
+        { func: Math.max, name: "Max. value" }
+    ]
 
-    for (let i = 0; i < statsToCompute.length; ++i) {
-        let statComputed = statsToCompute[i](...columnValuesUnique);
-        mdText += ` - **${statsToComputeNames[i]}:** ${statComputed}  \n`
+    statsToCompute.forEach(stat => {
+        let statComputed = stat.func(...columnValuesUnique);
+        mdText += ` - **${stat.name}:** ${statComputed}  \n`
+    })
+
+    for (let i = 0; i < statsToCompute.length; i++) {
+
     }
     return mdText
 }
@@ -75,7 +81,7 @@ function printVariables(dataset: Dataset) {
             mdText += ` - **Variable description:** ${col.description}   \n`
         }
 
-        if (col.hasIntendedDataType.type === "numeric") {
+        if (col.hasIntendedDataType?.type === "numeric") {
             mdText += printVariableStats(col)
         }
 
