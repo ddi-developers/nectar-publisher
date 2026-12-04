@@ -51,7 +51,6 @@ export function toDdi40LJson(input: Dataset) {
             sizeInBytes: input.fileSize
         })]
     });
-
     ddi.items.push(physicalInstance);
     ddi.topLevelReferences.push(physicalInstance);
 
@@ -71,8 +70,7 @@ export function toDdi40LJson(input: Dataset) {
     /**
      * VariablesInRecord
      */
-    const variablesInRecord = new VariablesInRecordType({})
-    logicalRecord.variablesInRecord = variablesInRecord;
+    logicalRecord.variablesInRecord = new VariablesInRecordType({});
 
     const processedVariables = new Set();
 
@@ -93,7 +91,6 @@ export function toDdi40LJson(input: Dataset) {
                 variable.description = [createMultilingualStringValue(column.description)]
             }
 
-            //variableReference.VariableRepresentation = {};
             if (column.coded) {
                 variable.variableRepresentation = new VariableRepresentationType({
                     valueRepresentation: new CodeRepresentationBaseType({
@@ -101,7 +98,6 @@ export function toDdi40LJson(input: Dataset) {
                         codeListReference: new CodeList(createRef(column.codeListUuid)),
                     })
                 });
-                //variableReference.VariableRepresentation.CodeRepresentation = codeRepresentation;
             } else if (column.hasIntendedDataType) {
                 if (column.hasIntendedDataType.type == 'numeric' || column.hasIntendedDataType.type == 'decimal' || column.hasIntendedDataType.type == 'boolean') {
                     variable.variableRepresentation = new VariableRepresentationType({ 
