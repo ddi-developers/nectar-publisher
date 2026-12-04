@@ -3,7 +3,8 @@ import { saveFileBrowser } from '../../helpers/browser.ts'
 
 defineProps({
 	appMetadata: { type: Object, required: true },
-	output: { type: Object, required: true }
+	output: { type: Object, required: true },
+	fileLoaded: { type: Boolean, required: true }
 })
 const debug = defineModel('debug', { type: Boolean, default: false })
 defineEmits(['import-data', 'import-metadata'])
@@ -56,7 +57,7 @@ function saveFile(content, type, fileName) {
 
 					<li class="nav-item">
 						<div class="btn-group" role="group">
-							<button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+							<button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" :disabled="!fileLoaded">
 								📤 export
 							</button>
 							<ul class="dropdown-menu">
