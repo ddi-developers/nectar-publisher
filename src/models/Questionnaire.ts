@@ -1,41 +1,15 @@
-import { CodeValue, type CodeValueInit } from './CodeValue.ts';
+import { CodeValue } from './CodeValue.ts';
 
 export type AnswerType = 'coded' | 'numeric' | 'date/time' | 'text';
-
-export interface InstructionInit {
-  uuid?: string;
-  instructionText?: string;
-}
 
 export class Instruction {
   public uuid: string;
   public instructionText: string | undefined;
 
-  constructor({ uuid = window.crypto.randomUUID(), instructionText }: InstructionInit) {
+  constructor({ uuid = window.crypto.randomUUID(), instructionText }: Partial<Instruction>) {
     this.uuid = uuid;
     this.instructionText = instructionText;
   }
-}
-
-export interface QuestionInit {
-  uuid?: string;
-  constructUuid?: string;
-  answerType?: AnswerType;
-  multipleItems?: boolean;
-  multipleAnswers?: boolean;
-  basedOnReference?: string;
-  questionNr?: string;
-  questionName?: string;
-  concept?: string;
-  introText?: string;
-  questionText?: string;
-  outroText?: string;
-  interviewerInstructionReference?: string | null;
-  respondentInstructionReference?: string | null;
-  programmingInstructionReference?: string | null;
-  answerLabel?: string;
-  itemCodesReference?: string;
-  answerCodesReference?: string;
 }
 
 export class Question {
@@ -78,7 +52,7 @@ export class Question {
     answerLabel,
     itemCodesReference,
     answerCodesReference,
-  }: QuestionInit) {
+  }: Partial<Question>) {
     this.uuid = uuid;
     this.constructUuid = constructUuid;
     this.answerType = answerType;
@@ -104,19 +78,11 @@ export class Question {
       questionnaire.items = questionnaire.items.filter((e) => e.uuid !== this.itemCodesReference);
       this.itemCodesReference = "";
     } else {
-      const codeList = new CodeList({ name: "Items", codeValues: [{ value: "A", label: "" }] });
+      const codeList = new CodeList({ name: "Items", codeValues: [new CodeValue({ value: "A", label: "" })] });
       questionnaire.items.push(codeList);
       this.itemCodesReference = codeList.uuid;
     }
   }
-}
-
-export interface CodeListInit {
-  uuid?: string;
-  categorySchemeUuid?: string;
-  name?: string;
-  description?: string;
-  codeValues?: CodeValueInit[];
 }
 
 export class CodeList {
@@ -132,7 +98,7 @@ export class CodeList {
     name,
     description,
     codeValues = [],
-  }: CodeListInit) {
+  }: Partial<CodeList>) {
     this.uuid = uuid;
     this.categorySchemeUuid = categorySchemeUuid;
     this.name = name;
@@ -143,21 +109,6 @@ export class CodeList {
   addCode(value: any = "", label: string = ""): void {
     this.codeValues.push(new CodeValue({ value, label }));
   }
-}
-
-export interface QuestionnaireInit {
-  uuid?: string;
-  sequenceUuid?: string;
-  intervInstrSchemeUuid?: string;
-  respInstrSchemeUuid?: string;
-  progInstrSchemeUuid?: string;
-  questionSchemeUuid?: string;
-  interviewerInstructions?: InstructionInit[];
-  respondentInstructions?: InstructionInit[];
-  programmingInstructions?: InstructionInit[];
-  questions?: QuestionInit[];
-  items?: CodeListInit[];
-  answers?: CodeListInit[];
 }
 
 export class Questionnaire {
@@ -187,19 +138,19 @@ export class Questionnaire {
     questions = [],
     items = [],
     answers = [],
-  }: QuestionnaireInit) {
+  }: Partial<Questionnaire>) {
     this.uuid = uuid;
     this.sequenceUuid = sequenceUuid;
     this.intervInstrSchemeUuid = intervInstrSchemeUuid;
     this.respInstrSchemeUuid = respInstrSchemeUuid;
     this.progInstrSchemeUuid = progInstrSchemeUuid;
     this.questionSchemeUuid = questionSchemeUuid;
-    this.interviewerInstructions = interviewerInstructions.map((ii) => new Instruction(ii));
-    this.respondentInstructions = respondentInstructions.map((ri) => new Instruction(ri));
-    this.programmingInstructions = programmingInstructions.map((pi) => new Instruction(pi));
-    this.questions = questions.map((q) => new Question(q));
-    this.items = items.map((i) => new CodeList(i));
-    this.answers = answers.map((a) => new CodeList(a));
+    this.interviewerInstructions = interviewerInstructions;
+    this.respondentInstructions = respondentInstructions;
+    this.programmingInstructions = programmingInstructions;
+    this.questions = questions;
+    this.items = items;
+    this.answers = answers;
   }
 
   addQuestion(): void {

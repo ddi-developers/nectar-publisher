@@ -34,7 +34,6 @@ export class Dataset {
   public studyInformation: StudyInformation = new StudyInformation();
 
   constructor(
-      input: string | undefined,
       fileName: string,
       mimeType: string,
       delimiter: string | undefined = undefined,
@@ -49,5 +48,4 @@ export class Dataset {
       this.delimiter = delimiter;
     }
   }
-
 }

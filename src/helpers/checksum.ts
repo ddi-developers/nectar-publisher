@@ -15,25 +15,31 @@
  */
 export async function checksum(file: Blob, algorithm: AlgorithmIdentifier): Promise<string> {
   const arrayBuffer = await file.arrayBuffer();
-  const hashBuffer = await crypto.subtle.digest(algorithm, arrayBuffer); // hash the message
-  const hashArray = Array.from(new Uint8Array(hashBuffer)); // convert buffer to byte array
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  return hashHex;
+  return await hashBuffer(algorithm, arrayBuffer);
 }
 
 /**
  * Calculates the checksum of a string using the specified cryptographic algorithm.
  * 
  * @param string - The string to calculate checksum for
- * @param type - The cryptographic algorithm identifier (e.g., 'SHA-256', 'SHA-1', 'MD5')
+ * @param algorithm - The cryptographic algorithm identifier (e.g., 'SHA-256', 'SHA-1', 'MD5')
  * @returns A Promise that resolves to the hexadecimal string representation of the checksum
  */
-async function hashString(string: string, type: AlgorithmIdentifier): Promise<string> {
+export async function hashString(string: string, algorithm: AlgorithmIdentifier): Promise<string> {
     const utf8 = new TextEncoder().encode(string);
-    const hashBuffer = await crypto.subtle.digest(type, utf8);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hashHex = hashArray
-        .map((bytes) => bytes.toString(16).padStart(2, '0'))
-        .join('');
+    return await hashBuffer(algorithm, utf8);
+}
+
+/**
+ * Calculates the checksum of a file using the specified cryptographic algorithm.
+ * 
+ * @param arrayBuffer - an object containing the data to be digested
+ * @param algorithm - The cryptographic algorithm identifier (e.g., 'SHA-256', 'SHA-1', 'MD5')
+ * @returns A Promise that resolves to the hexadecimal string representation of the checksum
+ */
+async function hashBuffer(algorithm: AlgorithmIdentifier, arrayBuffer: BufferSource) {
+    const hashBuffer = await crypto.subtle.digest(algorithm, arrayBuffer); // hash the message
+    const hashArray = Array.from(new Uint8Array(hashBuffer)); // convert buffer to byte array
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
     return hashHex;
 }

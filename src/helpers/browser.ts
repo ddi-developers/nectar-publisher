@@ -31,15 +31,13 @@ export function saveFileBrowser(fileName: string, content: Blob): void {
     } else {
         // Firefox requires the link to be added to the DOM before it can be clicked.
         downloadLink.href = window.URL.createObjectURL(content);
-        downloadLink.onclick = destroyClickedElement;
+        downloadLink.onclick = (event) => {
+            const target = event.target as HTMLElement;
+            document.body.removeChild(target);
+        };
         downloadLink.style.display = "none";
         document.body.appendChild(downloadLink);
     }
 
     downloadLink.click();
-}
-
-function destroyClickedElement(event: Event): void {
-    const target = event.target as HTMLElement;
-    document.body.removeChild(target);
 }

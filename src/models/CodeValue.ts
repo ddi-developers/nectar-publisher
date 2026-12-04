@@ -1,12 +1,3 @@
-export interface CodeValueInit {
-  value: any;
-  label?: string;
-  frequency?: number | string | null;
-  isMissingValue?: boolean;
-  uuid?: string;
-  categoryUuid?: string;
-}
-
 export class CodeValue {
   public value: any;
   public frequency: number | string | null;
@@ -22,7 +13,7 @@ export class CodeValue {
     isMissingValue = false,
     uuid = window.crypto.randomUUID(),
     categoryUuid = window.crypto.randomUUID(),
-  }: CodeValueInit) {
+  }: Partial<CodeValue>) {
     this.uuid = uuid;
     this.categoryUuid = categoryUuid;
     this.value = value;
