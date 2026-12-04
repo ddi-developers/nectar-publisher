@@ -77,7 +77,7 @@ export class Parser{
     const reader = new FileReader();
     const basename  = file.name.substr(0, file.name.lastIndexOf('.'));
 
-    reader.onload = async (e) => {
+    const handleLoad = async (e) => {
       const contents = e.target.result;
       // write to the webR filesystem
       await webR.FS.writeFile('/home/web_user/' + file.name, new Uint8Array(contents));
@@ -119,7 +119,11 @@ export class Parser{
       dataset.data = results.data;
     };
 
-    reader.readAsArrayBuffer(file);
+    return new Promise((resolve, reject) => {
+      reader.onload = (e) => handleLoad(e).then(resolve, reject);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(file);
+    });
   }
 
   static async parseSpreadsheet(file, dataset, done){
@@ -127,9 +131,8 @@ export class Parser{
       await Parser.installRPackages();
     }
 
-    var reader = new FileReader();
-    reader.readAsArrayBuffer(file);
-    reader.onload = async () => {
+    const reader = new FileReader();
+    const handleLoad = async () => {
       var fileReaderData = new Uint8Array(reader.result);
       var workbook = XLSX.read(fileReaderData, { type: 'array' });
       var sheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -171,6 +174,12 @@ export class Parser{
 
       done(dataset);
     }
+
+    return new Promise((resolve, reject) => {
+      reader.onload = () => handleLoad().then(resolve, reject);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(file);
+    });
   }
 
   static parseDelimtedTextString(string, dataset, done){
