@@ -81,8 +81,10 @@ function toDdiLXml(input: Dataset){
 	physicalInstance.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
     if (input.sha256) {
         const dataFingerprint = xmlDoc.createElementNS(nspi, "pi:DataFingerprint")
+        // the hash is computed over the file as stored, not over the data independent of its format
+        dataFingerprint.setAttribute("type", "dataFile")
+        dataFingerprint.appendChild(createTextNode(xmlDoc, nspi, "pi:DigitalFingerprintValue", input.sha256))
         dataFingerprint.appendChild(createTextNode(xmlDoc, nspi, "pi:AlgorithmSpecification", "SHA-256"))
-        dataFingerprint.appendChild(createTextNode(xmlDoc, nspi, "pi:DataFingerprintValue", input.sha256))
         physicalInstance.appendChild(dataFingerprint)
     }
 	let dataFileIdentification = xmlDoc.createElementNS(nspi, "pi:DataFileIdentification")
@@ -112,7 +114,7 @@ function toDdiLXml(input: Dataset){
 	fragmentInstance.appendChild(logicalProductFragment)
 
 	let variableSchemeFragment = xmlDoc.createElementNS(nsddi, "ddi:Fragment")
-	let variableScheme = xmlDoc.createElementNS(nspi, "l:VariableScheme")
+	let variableScheme = xmlDoc.createElementNS(nsl, "l:VariableScheme")
 	variableScheme.appendChild(createTextNode(xmlDoc, nsr, "r:URN", "urn:ddi:int.example:" + uuidVS + ":1.0.0"))
 	variableScheme.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
 	variableScheme.appendChild(createTextNode(xmlDoc, nsr, "r:ID", uuidVS))
@@ -141,17 +143,18 @@ function toDdiLXml(input: Dataset){
         if(column.label){
             const variableLabel = xmlDoc.createElementNS(nsr, "r:Label")
             const variableLabelContent = xmlDoc.createElementNS(nsr, "r:Content")
-            variableLabelContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", column.label))
+            variableLabelContent.appendChild(xmlDoc.createTextNode(column.label))
             variableLabel.appendChild(variableLabelContent)
             variable.appendChild(variableLabel)
         }
         if(column.description){
             const variableDesc = xmlDoc.createElementNS(nsr, "r:Description")
             const variableDescContent = xmlDoc.createElementNS(nsr, "r:Content")
-            variableDescContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", column.description))
+            variableDescContent.appendChild(xmlDoc.createTextNode(column.description))
             variableDesc.appendChild(variableDescContent)
             variable.appendChild(variableDesc)
         }
+        // a variable has exactly one value representation, for coded variables the code representation
         const variableRepresentation = xmlDoc.createElementNS(nsl, "l:VariableRepresentation")
         if(column.coded) {
             const codeRepresentation = xmlDoc.createElementNS(nsr, "r:CodeRepresentation")
@@ -166,7 +169,7 @@ function toDdiLXml(input: Dataset){
             codeRepresentation.appendChild(codeListReference)
             variableRepresentation.appendChild(codeRepresentation)
         }
-        if (column.hasIntendedDataType) {
+        else if (column.hasIntendedDataType) {
             if(column.hasIntendedDataType.type == 'numeric' || column.hasIntendedDataType.type == 'decimal' || column.hasIntendedDataType.type == 'boolean') {
                 const numericRepresentation = xmlDoc.createElementNS(nsr, "r:NumericRepresentation")
                 numericRepresentation.appendChild(createTextNode(xmlDoc, nsr, "r:NumericTypeCode", column.hasIntendedDataType.id))
@@ -180,6 +183,7 @@ function toDdiLXml(input: Dataset){
             else if(column.hasIntendedDataType.type == 'datetime') {
                 const datetimeRepresentation = xmlDoc.createElementNS(nsr, "r:DateTimeRepresentation")
                 datetimeRepresentation.appendChild(createTextNode(xmlDoc, nsr, "r:RecommendedDataType", column.hasIntendedDataType.id))
+                datetimeRepresentation.appendChild(createTextNode(xmlDoc, nsr, "r:DateTypeCode", column.hasIntendedDataType.id))
                 variableRepresentation.appendChild(datetimeRepresentation)
             }
         }
@@ -214,7 +218,7 @@ function toDdiLXml(input: Dataset){
                 categoryReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
                 categoryReference.appendChild(createTextNode(xmlDoc, nsr, "r:TypeOfObject", "Category"))
                 code.appendChild(categoryReference)
-                code.appendChild(createTextNode(xmlDoc, nsl, "l:CodeValue", codeValue.value))
+                code.appendChild(createTextNode(xmlDoc, nsr, "r:Value", codeValue.value))
                 codeList.appendChild(code)
             }
             codeListFragment.appendChild(codeList)
@@ -225,7 +229,7 @@ function toDdiLXml(input: Dataset){
     for(const column of input.columns){
         if(column.coded) {
             const categorySchemeFragment = xmlDoc.createElementNS(nsddi, "ddi:Fragment")
-            const categoryScheme = xmlDoc.createElementNS(nsl, "l:CatrgoryScheme")
+            const categoryScheme = xmlDoc.createElementNS(nsl, "l:CategoryScheme")
         	categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:URN", "urn:ddi:int.example:" + column.categorySchemeUuid + ":1.0.0"))
             categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:ID", column.categorySchemeUuid))
@@ -247,13 +251,14 @@ function toDdiLXml(input: Dataset){
                 category.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
                 category.appendChild(createTextNode(xmlDoc, nsr, "r:ID", codeValue.categoryUuid))
                 category.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
-                const categoryLabel = xmlDoc.createElementNS(nsr, "r:Label")
+                // r:Label requires content, so it is only written for labelled values
                 if (codeValue.label) {
+                    const categoryLabel = xmlDoc.createElementNS(nsr, "r:Label")
                     const categoryLabelContent = xmlDoc.createElementNS(nsr, "r:Content")
-                    categoryLabelContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", codeValue.label))
+                    categoryLabelContent.appendChild(xmlDoc.createTextNode(codeValue.label))
                     categoryLabel.appendChild(categoryLabelContent)
+                    category.appendChild(categoryLabel)
                 }
-                category.appendChild(categoryLabel)
                 categoryFragment.appendChild(category)
                 fragmentInstance.appendChild(categoryFragment)
             }
@@ -273,7 +278,7 @@ function toDdiLXml(input: Dataset){
 	for (const collectionEvent of createCollectionEvents()) {
 		dataCollection.appendChild(collectionEvent)
 	}
-	let instrumentReference = xmlDoc.createElementNS(nsr, "r:InstrumentReference")
+	let instrumentReference = xmlDoc.createElementNS(nsd, "d:InstrumentReference")
 	instrumentReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
 	instrumentReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", input.associatedQuestionnaire.uuid))
 	instrumentReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -288,7 +293,7 @@ function toDdiLXml(input: Dataset){
 	instrument.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
 	instrument.appendChild(createTextNode(xmlDoc, nsr, "r:ID", input.associatedQuestionnaire.uuid))
 	instrument.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
-	let controlConstructReference = xmlDoc.createElementNS(nsr, "r:ControlConstructReference")
+	let controlConstructReference = xmlDoc.createElementNS(nsd, "d:ControlConstructReference")
 	controlConstructReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
 	controlConstructReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", input.associatedQuestionnaire.sequenceUuid))
 	controlConstructReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -304,7 +309,7 @@ function toDdiLXml(input: Dataset){
 	sequence.appendChild(createTextNode(xmlDoc, nsr, "r:ID", input.associatedQuestionnaire.sequenceUuid))
 	sequence.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
     for(const question of input.associatedQuestionnaire.questions){
-        let controlConstructReference = xmlDoc.createElementNS(nsr, "r:ControlConstructReference")
+        let controlConstructReference = xmlDoc.createElementNS(nsd, "d:ControlConstructReference")
         controlConstructReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
         controlConstructReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", question.constructUuid))
         controlConstructReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -322,7 +327,7 @@ function toDdiLXml(input: Dataset){
         questionConstruct.appendChild(createTextNode(xmlDoc, nsr, "r:ID", question.constructUuid))
         questionConstruct.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
         if(question.interviewerInstructionReference != null) {
-            let instructionReference = xmlDoc.createElementNS(nsr, "r:InterviewInstructionReference")
+            let instructionReference = xmlDoc.createElementNS(nsd, "d:InterviewerInstructionReference")
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", question.interviewerInstructionReference))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -330,7 +335,7 @@ function toDdiLXml(input: Dataset){
             questionConstruct.appendChild(instructionReference)
         }
         if(question.programmingInstructionReference != null) {
-            let instructionReference = xmlDoc.createElementNS(nsr, "r:InterviewerInstructionReference")
+            let instructionReference = xmlDoc.createElementNS(nsd, "d:InterviewerInstructionReference")
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", question.programmingInstructionReference))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -341,7 +346,8 @@ function toDdiLXml(input: Dataset){
         questionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
         questionReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", question.uuid))
         questionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
-        if(question.multipleAnswers) {
+        // must match the element written for the question below, which is a grid for multiple items
+        if(question.multipleItems) {
             questionReference.appendChild(createTextNode(xmlDoc, nsr, "r:TypeOfObject", "QuestionGrid"))
         }
         else {
@@ -405,20 +411,12 @@ function toDdiLXml(input: Dataset){
             itemDomain.appendChild(itemCodeListReference)
             gridDimension.appendChild(itemDomain)
             qst.appendChild(gridDimension)
-            let structuredMixedGridResponseDomain = xmlDoc.createElementNS(nsd, "d:StructuredMixedGridResponseDomain")
-            let gridResponseDomain = xmlDoc.createElementNS(nsd, "d:GridResponseDomain")
-            gridDimension.setAttribute("rank", "1")
-
-            gridResponseDomain.appendChild(domain)
-            structuredMixedGridResponseDomain.appendChild(gridResponseDomain)
-            qst.appendChild(structuredMixedGridResponseDomain)
-
         }
-        else {
-            qst.appendChild(domain)
-        }
+        // one response domain applies to all cells of a grid; a StructuredMixedGridResponseDomain
+        // would be needed only for differing domains and requires at least two of them
+        qst.appendChild(domain)
         if(question.respondentInstructionReference != null) {
-            let instructionReference = xmlDoc.createElementNS(nsr, "r:InterviewerInstructionReference")
+            let instructionReference = xmlDoc.createElementNS(nsd, "d:InterviewerInstructionReference")
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", question.respondentInstructionReference))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -454,7 +452,7 @@ function toDdiLXml(input: Dataset){
             categoryReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
             categoryReference.appendChild(createTextNode(xmlDoc, nsr, "r:TypeOfObject", "Category"))
             code.appendChild(categoryReference)
-            code.appendChild(createTextNode(xmlDoc, nsl, "l:CodeValue", codeValue.value))
+            code.appendChild(createTextNode(xmlDoc, nsr, "r:Value", codeValue.value))
             codeList.appendChild(code)
         }
         codeListFragment.appendChild(codeList)
@@ -463,7 +461,7 @@ function toDdiLXml(input: Dataset){
 
     for(const codeValues of input.associatedQuestionnaire.items){
         let categorySchemeFragment = xmlDoc.createElementNS(nsddi, "ddi:Fragment")
-        let categoryScheme = xmlDoc.createElementNS(nsl, "l:CatrgoryScheme")
+        let categoryScheme = xmlDoc.createElementNS(nsl, "l:CategoryScheme")
         categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:URN", "urn:ddi:int.example:" + codeValues.categorySchemeUuid + ":1.0.0"))
         categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
         categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:ID", codeValues.categorySchemeUuid))
@@ -487,7 +485,7 @@ function toDdiLXml(input: Dataset){
             category.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
             let categoryLabel = xmlDoc.createElementNS(nsr, "r:Label")
             let categoryLabelContent = xmlDoc.createElementNS(nsr, "r:Content")
-            categoryLabelContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", codeValue.label ?? ""))
+            categoryLabelContent.appendChild(xmlDoc.createTextNode(codeValue.label ?? ""))
             categoryLabel.appendChild(categoryLabelContent)
             category.appendChild(categoryLabel)
             categoryFragment.appendChild(category)
@@ -520,7 +518,7 @@ function toDdiLXml(input: Dataset){
             categoryReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
             categoryReference.appendChild(createTextNode(xmlDoc, nsr, "r:TypeOfObject", "Category"))
             code.appendChild(categoryReference)
-            code.appendChild(createTextNode(xmlDoc, nsl, "l:CodeValue", codeValue.value))
+            code.appendChild(createTextNode(xmlDoc, nsr, "r:Value", codeValue.value))
             codeList.appendChild(code)
         }
         codeListFragment.appendChild(codeList)
@@ -529,7 +527,7 @@ function toDdiLXml(input: Dataset){
 
     for(const codeValues of input.associatedQuestionnaire.answers){
         let categorySchemeFragment = xmlDoc.createElementNS(nsddi, "ddi:Fragment")
-        let categoryScheme = xmlDoc.createElementNS(nsl, "l:CatrgoryScheme")
+        let categoryScheme = xmlDoc.createElementNS(nsl, "l:CategoryScheme")
         categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:URN", "urn:ddi:int.example:" + codeValues.categorySchemeUuid + ":1.0.0"))
         categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
         categoryScheme.appendChild(createTextNode(xmlDoc, nsr, "r:ID", codeValues.categorySchemeUuid))
@@ -553,7 +551,7 @@ function toDdiLXml(input: Dataset){
             category.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
             let categoryLabel = xmlDoc.createElementNS(nsr, "r:Label")
             let categoryLabelContent = xmlDoc.createElementNS(nsr, "r:Content")
-            categoryLabelContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", codeValue.label ?? ""))
+            categoryLabelContent.appendChild(xmlDoc.createTextNode(codeValue.label ?? ""))
             categoryLabel.appendChild(categoryLabelContent)
             category.appendChild(categoryLabel)
             categoryFragment.appendChild(category)
@@ -570,11 +568,11 @@ function toDdiLXml(input: Dataset){
         iis.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
         let label = xmlDoc.createElementNS(nsr, "r:Label")
         let labelContent = xmlDoc.createElementNS(nsr, "r:Content")
-        labelContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", 'target audience - Interviewer'))
+        labelContent.appendChild(xmlDoc.createTextNode('target audience - Interviewer'))
         label.appendChild(labelContent)
         iis.appendChild(label)
         for(const instruction of input.associatedQuestionnaire.interviewerInstructions){
-            let instructionReference = xmlDoc.createElementNS(nsr, "r:InterviewerInstructionReference")
+            let instructionReference = xmlDoc.createElementNS(nsd, "d:InstructionReference")
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", instruction.uuid))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -586,7 +584,7 @@ function toDdiLXml(input: Dataset){
 
         for(const instruction of input.associatedQuestionnaire.interviewerInstructions){
             let iiFragment = xmlDoc.createElementNS(nsddi, "ddi:Fragment")
-            let ii = xmlDoc.createElementNS(nsd, "d:InterviewerInstruction")
+            let ii = xmlDoc.createElementNS(nsd, "d:Instruction")
             ii.appendChild(createTextNode(xmlDoc, nsr, "r:URN", "urn:ddi:int.example:" + instruction.uuid + ":1.0.0"))
             ii.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             ii.appendChild(createTextNode(xmlDoc, nsr, "r:ID", instruction.uuid))
@@ -610,11 +608,11 @@ function toDdiLXml(input: Dataset){
         ris.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
         let label = xmlDoc.createElementNS(nsr, "r:Label")
         let labelContent = xmlDoc.createElementNS(nsr, "r:Content")
-        labelContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", 'target audience - Respondent'))
+        labelContent.appendChild(xmlDoc.createTextNode('target audience - Respondent'))
         label.appendChild(labelContent)
         ris.appendChild(label)
         for(const instruction of input.associatedQuestionnaire.respondentInstructions){
-            let instructionReference = xmlDoc.createElementNS(nsr, "r:InterviewerInstructionReference")
+            let instructionReference = xmlDoc.createElementNS(nsd, "d:InstructionReference")
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", instruction.uuid))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -626,7 +624,7 @@ function toDdiLXml(input: Dataset){
 
         for(const instruction of input.associatedQuestionnaire.respondentInstructions){
             let riFragment = xmlDoc.createElementNS(nsddi, "ddi:Fragment")
-            let ri = xmlDoc.createElementNS(nsd, "d:InterviewerInstruction")
+            let ri = xmlDoc.createElementNS(nsd, "d:Instruction")
             ri.appendChild(createTextNode(xmlDoc, nsr, "r:URN", "urn:ddi:int.example:" + instruction.uuid + ":1.0.0"))
             ri.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             ri.appendChild(createTextNode(xmlDoc, nsr, "r:ID", instruction.uuid))
@@ -650,11 +648,11 @@ function toDdiLXml(input: Dataset){
         pis.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
         let label = xmlDoc.createElementNS(nsr, "r:Label")
         let labelContent = xmlDoc.createElementNS(nsr, "r:Content")
-        labelContent.appendChild(createTextNode(xmlDoc, nsr, "r:Text", 'target audience - Programming'))
+        labelContent.appendChild(xmlDoc.createTextNode('target audience - Programming'))
         label.appendChild(labelContent)
         pis.appendChild(label)
         for(const instruction of input.associatedQuestionnaire.programmingInstructions){
-            let instructionReference = xmlDoc.createElementNS(nsr, "r:InterviewerInstructionReference")
+            let instructionReference = xmlDoc.createElementNS(nsd, "d:InstructionReference")
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:ID", instruction.uuid))
             instructionReference.appendChild(createTextNode(xmlDoc, nsr, "r:Version", "1.0.0"))
@@ -666,7 +664,7 @@ function toDdiLXml(input: Dataset){
 
         for(const instruction of input.associatedQuestionnaire.programmingInstructions){
             let piFragment = xmlDoc.createElementNS(nsddi, "ddi:Fragment")
-            let pi = xmlDoc.createElementNS(nsd, "d:InterviewerInstruction")
+            let pi = xmlDoc.createElementNS(nsd, "d:Instruction")
             pi.appendChild(createTextNode(xmlDoc, nsr, "r:URN", "urn:ddi:int.example:" + instruction.uuid + ":1.0.0"))
             pi.appendChild(createTextNode(xmlDoc, nsr, "r:Agency", agency))
             pi.appendChild(createTextNode(xmlDoc, nsr, "r:ID", instruction.uuid))
