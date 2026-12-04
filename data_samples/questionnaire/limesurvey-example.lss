@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document>
+ <LimeSurveyDocType>Survey</LimeSurveyDocType>
+ <DBVersion>624</DBVersion>
+ <languages>
+  <language>en</language>
+  <language>de</language>
+ </languages>
+ <answers>
+  <fields><fieldname>aid</fieldname><fieldname>qid</fieldname><fieldname>code</fieldname><fieldname>sortorder</fieldname><fieldname>assessment_value</fieldname><fieldname>scale_id</fieldname></fields>
+  <rows>
+   <row><aid><![CDATA[1]]></aid><qid><![CDATA[11]]></qid><code><![CDATA[R]]></code><sortorder><![CDATA[1]]></sortorder><assessment_value><![CDATA[0]]></assessment_value><scale_id><![CDATA[0]]></scale_id></row>
+   <row><aid><![CDATA[2]]></aid><qid><![CDATA[11]]></qid><code><![CDATA[B]]></code><sortorder><![CDATA[2]]></sortorder><assessment_value><![CDATA[0]]></assessment_value><scale_id><![CDATA[0]]></scale_id></row>
+   <row><aid><![CDATA[3]]></aid><qid><![CDATA[14]]></qid><code><![CDATA[1]]></code><sortorder><![CDATA[1]]></sortorder><assessment_value><![CDATA[0]]></assessment_value><scale_id><![CDATA[0]]></scale_id></row>
+   <row><aid><![CDATA[4]]></aid><qid><![CDATA[14]]></qid><code><![CDATA[2]]></code><sortorder><![CDATA[2]]></sortorder><assessment_value><![CDATA[0]]></assessment_value><scale_id><![CDATA[0]]></scale_id></row>
+   <row><aid><![CDATA[5]]></aid><qid><![CDATA[14]]></qid><code><![CDATA[3]]></code><sortorder><![CDATA[3]]></sortorder><assessment_value><![CDATA[0]]></assessment_value><scale_id><![CDATA[0]]></scale_id></row>
+  </rows>
+ </answers>
+ <answer_l10ns>
+  <fields><fieldname>id</fieldname><fieldname>aid</fieldname><fieldname>answer</fieldname><fieldname>language</fieldname></fields>
+  <rows>
+   <row><id><![CDATA[1]]></id><aid><![CDATA[1]]></aid><answer><![CDATA[Red]]></answer><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[2]]></id><aid><![CDATA[1]]></aid><answer><![CDATA[Rot]]></answer><language><![CDATA[de]]></language></row>
+   <row><id><![CDATA[3]]></id><aid><![CDATA[2]]></aid><answer><![CDATA[Blue]]></answer><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[4]]></id><aid><![CDATA[2]]></aid><answer><![CDATA[Blau]]></answer><language><![CDATA[de]]></language></row>
+   <row><id><![CDATA[5]]></id><aid><![CDATA[3]]></aid><answer><![CDATA[Disagree]]></answer><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[6]]></id><aid><![CDATA[4]]></aid><answer><![CDATA[Neutral]]></answer><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[7]]></id><aid><![CDATA[5]]></aid><answer><![CDATA[Agree]]></answer><language><![CDATA[en]]></language></row>
+  </rows>
+ </answer_l10ns>
+ <groups>
+  <fields><fieldname>gid</fieldname><fieldname>sid</fieldname><fieldname>group_order</fieldname></fields>
+  <rows>
+   <row><gid><![CDATA[2]]></gid><sid><![CDATA[123456]]></sid><group_order><![CDATA[1]]></group_order></row>
+   <row><gid><![CDATA[1]]></gid><sid><![CDATA[123456]]></sid><group_order><![CDATA[0]]></group_order></row>
+  </rows>
+ </groups>
+ <group_l10ns>
+  <fields><fieldname>id</fieldname><fieldname>gid</fieldname><fieldname>group_name</fieldname><fieldname>description</fieldname><fieldname>language</fieldname></fields>
+  <rows>
+   <row><id><![CDATA[1]]></id><gid><![CDATA[1]]></gid><group_name><![CDATA[Cars]]></group_name><description><![CDATA[<p>Some questions about <b>your car</b>.</p>]]></description><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[2]]></id><gid><![CDATA[2]]></gid><group_name><![CDATA[Opinions]]></group_name><description><![CDATA[]]></description><language><![CDATA[en]]></language></row>
+  </rows>
+ </group_l10ns>
+ <questions>
+  <fields><fieldname>qid</fieldname><fieldname>parent_qid</fieldname><fieldname>sid</fieldname><fieldname>gid</fieldname><fieldname>type</fieldname><fieldname>title</fieldname><fieldname>other</fieldname><fieldname>mandatory</fieldname><fieldname>question_order</fieldname><fieldname>scale_id</fieldname><fieldname>relevance</fieldname></fields>
+  <rows>
+   <row><qid><![CDATA[10]]></qid><parent_qid><![CDATA[0]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[1]]></gid><type><![CDATA[Y]]></type><title><![CDATA[Qcar]]></title><other><![CDATA[N]]></other><mandatory><![CDATA[Y]]></mandatory><question_order><![CDATA[1]]></question_order><scale_id><![CDATA[0]]></scale_id><relevance><![CDATA[1]]></relevance></row>
+   <row><qid><![CDATA[11]]></qid><parent_qid><![CDATA[0]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[1]]></gid><type><![CDATA[L]]></type><title><![CDATA[Qcarcolor]]></title><other><![CDATA[Y]]></other><mandatory><![CDATA[N]]></mandatory><question_order><![CDATA[2]]></question_order><scale_id><![CDATA[0]]></scale_id><relevance><![CDATA[Qcar == "Y"]]></relevance></row>
+   <row><qid><![CDATA[12]]></qid><parent_qid><![CDATA[0]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[1]]></gid><type><![CDATA[N]]></type><title><![CDATA[Qage]]></title><other><![CDATA[N]]></other><mandatory><![CDATA[N]]></mandatory><question_order><![CDATA[0]]></question_order><scale_id><![CDATA[0]]></scale_id><relevance><![CDATA[1]]></relevance></row>
+   <row><qid><![CDATA[13]]></qid><parent_qid><![CDATA[0]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[X]]></type><title><![CDATA[Tintro]]></title><other><![CDATA[N]]></other><mandatory><![CDATA[N]]></mandatory><question_order><![CDATA[0]]></question_order><scale_id><![CDATA[0]]></scale_id><relevance><![CDATA[1]]></relevance></row>
+   <row><qid><![CDATA[14]]></qid><parent_qid><![CDATA[0]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[F]]></type><title><![CDATA[Qopinion]]></title><other><![CDATA[N]]></other><mandatory><![CDATA[N]]></mandatory><question_order><![CDATA[1]]></question_order><scale_id><![CDATA[0]]></scale_id><relevance><![CDATA[1]]></relevance></row>
+   <row><qid><![CDATA[15]]></qid><parent_qid><![CDATA[0]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[M]]></type><title><![CDATA[Qbrands]]></title><other><![CDATA[N]]></other><mandatory><![CDATA[N]]></mandatory><question_order><![CDATA[2]]></question_order><scale_id><![CDATA[0]]></scale_id><relevance><![CDATA[1]]></relevance></row>
+   <row><qid><![CDATA[16]]></qid><parent_qid><![CDATA[0]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[Y]]></type><title><![CDATA[Qlicense]]></title><other><![CDATA[N]]></other><mandatory><![CDATA[N]]></mandatory><question_order><![CDATA[3]]></question_order><scale_id><![CDATA[0]]></scale_id><relevance><![CDATA[1]]></relevance></row>
+  </rows>
+ </questions>
+ <subquestions>
+  <fields><fieldname>qid</fieldname><fieldname>parent_qid</fieldname><fieldname>sid</fieldname><fieldname>gid</fieldname><fieldname>type</fieldname><fieldname>title</fieldname><fieldname>question_order</fieldname><fieldname>scale_id</fieldname></fields>
+  <rows>
+   <row><qid><![CDATA[20]]></qid><parent_qid><![CDATA[14]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[T]]></type><title><![CDATA[SQ001]]></title><question_order><![CDATA[1]]></question_order><scale_id><![CDATA[0]]></scale_id></row>
+   <row><qid><![CDATA[21]]></qid><parent_qid><![CDATA[14]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[T]]></type><title><![CDATA[SQ002]]></title><question_order><![CDATA[2]]></question_order><scale_id><![CDATA[0]]></scale_id></row>
+   <row><qid><![CDATA[22]]></qid><parent_qid><![CDATA[15]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[T]]></type><title><![CDATA[VW]]></title><question_order><![CDATA[1]]></question_order><scale_id><![CDATA[0]]></scale_id></row>
+   <row><qid><![CDATA[23]]></qid><parent_qid><![CDATA[15]]></parent_qid><sid><![CDATA[123456]]></sid><gid><![CDATA[2]]></gid><type><![CDATA[T]]></type><title><![CDATA[BMW]]></title><question_order><![CDATA[2]]></question_order><scale_id><![CDATA[0]]></scale_id></row>
+  </rows>
+ </subquestions>
+ <question_l10ns>
+  <fields><fieldname>id</fieldname><fieldname>qid</fieldname><fieldname>question</fieldname><fieldname>help</fieldname><fieldname>language</fieldname></fields>
+  <rows>
+   <row><id><![CDATA[1]]></id><qid><![CDATA[10]]></qid><question><![CDATA[<p>Do you own a car?</p>]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[2]]></id><qid><![CDATA[10]]></qid><question><![CDATA[<p>Besitzen Sie ein Auto?</p>]]></question><help><![CDATA[]]></help><language><![CDATA[de]]></language></row>
+   <row><id><![CDATA[3]]></id><qid><![CDATA[11]]></qid><question><![CDATA[Which color is your car?]]></question><help><![CDATA[Choose one.]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[4]]></id><qid><![CDATA[12]]></qid><question><![CDATA[How old are you?]]></question><help><![CDATA[In full years.]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[5]]></id><qid><![CDATA[13]]></qid><question><![CDATA[<p>Now some opinions.</p>]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[6]]></id><qid><![CDATA[14]]></qid><question><![CDATA[How much do you agree?]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[7]]></id><qid><![CDATA[15]]></qid><question><![CDATA[Which brands did you own?]]></question><help><![CDATA[Choose one.]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[8]]></id><qid><![CDATA[16]]></qid><question><![CDATA[Did you ever drive without a license?]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[9]]></id><qid><![CDATA[20]]></qid><question><![CDATA[Cars are useful]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[10]]></id><qid><![CDATA[21]]></qid><question><![CDATA[Cars are fun]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[11]]></id><qid><![CDATA[22]]></qid><question><![CDATA[Volkswagen]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+   <row><id><![CDATA[12]]></id><qid><![CDATA[23]]></qid><question><![CDATA[BMW]]></question><help><![CDATA[]]></help><language><![CDATA[en]]></language></row>
+  </rows>
+ </question_l10ns>
+ <surveys>
+  <fields><fieldname>sid</fieldname><fieldname>language</fieldname><fieldname>additional_languages</fieldname></fields>
+  <rows>
+   <row><sid><![CDATA[123456]]></sid><language><![CDATA[en]]></language><additional_languages><![CDATA[de]]></additional_languages></row>
+  </rows>
+ </surveys>
+</document>
