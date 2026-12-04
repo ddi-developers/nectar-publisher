@@ -1,5 +1,6 @@
 <script setup>
 import { Dataset } from "../../models/Dataset"
+import RepeatableField from "../RepeatableField.vue"
 import {RepresentationTypes} from "../../modules/utils.js";
 import {
   Availabilities, CollectionDateFormats, CollectionModes,
